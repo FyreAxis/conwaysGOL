@@ -8,9 +8,9 @@ class GameOfLife {
     private:
 
     //holds our cells where true is alive
-    vector<vector<bool>> board = {{false}};
+    vector<vector<bool>> board;
     //used as a copy for scratch paper
-    vector<vector<bool>> tempBoard = {{false}};
+    vector<vector<bool>> tempBoard;
     //calculates the result of a cycle
     //and updates the board accordingly
 
@@ -97,13 +97,17 @@ class GameOfLife {
     GameOfLife(int size, int seed) {
         //populates existing 1x1 boards
         //into arrays of a given size
-        for (int i = 1; i < size; i++)
+        for (int i = 0; i < size; i++)
         {
-            for(int j = 1; j < size; j++)
+            //create one row at a time
+            vector<bool> tempRow;
+            for (int j = 0; j < size; j++)
             {
-                board.at(i).push_back(false);
-                tempBoard.at(i).push_back(false);
+                tempRow.push_back(false);
             }
+            //then insert the rows
+            board.push_back(tempRow);
+            tempBoard.push_back(tempRow);
         }
         //assigns random living cells
         //given an amount equal to seed
@@ -165,9 +169,9 @@ class GameOfLife {
         cout << "Start: \n";
         printBoard(board);
         //remaining of cycles
-        for (int i = 0; i < cycles; i++) {
+        for (int currentGen = 0; currentGen < cycles; currentGen++) {
             updateBoard();
-            cout << "Generation: " << i << "\n";
+            cout << "Generation: " << currentGen << "\n";
             printBoard(board);
         }
     }
