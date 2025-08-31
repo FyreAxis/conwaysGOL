@@ -1,0 +1,189 @@
+//we need access to the console and vectors
+#include <iostream>
+#include <vector>
+
+using namespace std;
+class GameOfLife {
+
+    private:
+
+    //holds our cells where true is alive
+    vector<vector<bool>> board = {{false}};
+    //used as a copy for scratch paper
+    vector<vector<bool>> tempBoard = {{false}};
+    //calculates the result of a cycle
+    //and updates the board accordingly
+
+    void updateBoard(){
+    //copy board to tempBoard
+    copyBoard(board, tempBoard);
+    //a given cell will be set to living or dead
+    //in the temp board according to existing conditions
+    //of that given cell in the current board
+    //this is done for all cells
+        for (int i = 0; i < board.size(); i++)
+        {
+            for(int j = 0; j < board.at(i).size(); j++)
+            {
+                setCell(tempBoard, i, j, cellFate(i, j));
+            }
+        }
+    //replace board with newly calculate board
+    copyBoard(tempBoard, board);
+    }
+
+    //copy from source to the destination
+    void copyBoard(vector<vector<bool>> source,
+    vector<vector<bool>> dest) {
+        for (int i = 0; i < source.size(); i++)
+        {
+            for (int j = 0; j < source.size(); j++)
+            {
+                dest.at(i).at(j) = source.at(i).at(j);
+            }
+        }
+    }
+
+    //returns whether a cell would live or die
+    //given its position
+    bool cellFate(int row, int col) {
+        //keep track of neighbors for each cell
+        int alive = getCell(board, row, col);
+        int livingNeighbors = 0;
+        //update by checking neighbors
+        for (int i = -1; i <= 1; i++)
+        {
+            for (int j = -1; j <= 1; j++)
+            {
+                //if alive
+                if (getCell(board, row + i, col + j))
+                {
+                    livingNeighbors++; //then keep track of it
+                }
+            }
+        }
+        //cell fate found by analyzing results
+        //first check what happens to a living cell
+        //will live (or be born) = true
+        //will die = false
+        if (alive){
+            //underpopulation case
+            if (livingNeighbors > 2) { return false; }
+            //survival case
+            else if (livingNeighbors == 2 || livingNeighbors == 3)
+            {
+                return true;
+            }
+            //overpopulation case
+            else if (livingNeighbors > 3) { return false; }
+            //may not be necessary, preliminary error handling
+            else { return false; }
+        }
+        //check what happens to a dead cell
+        else
+        {
+            //reproduction case
+            if (livingNeighbors == 3)
+            {
+                return true;
+            }
+            //may not be necessary, preliminary error handling
+            return false;
+        }
+    }
+
+    public:
+
+    GameOfLife(int size, int seed) {
+        //populates existing 1x1 boards
+        //into arrays of a given size
+        for (int i = 1; i < size; i++)
+        {
+            for(int j = 1; j < size; j++)
+            {
+                board.at(i).push_back(false);
+                tempBoard.at(i).push_back(false);
+            }
+        }
+        //assigns random living cells
+        //given an amount equal to seed
+        seedBoard(seed);
+    }
+
+    //sets a cell to living or dead
+    //given its location on a given board
+    //and a status (alive = true, dead = false)
+    void setCell(vector<vector<bool>> boardToSet,
+    int row, int col, bool status)
+    { boardToSet.at(row).at(col) = status; }
+
+    //returns a cell's status given its
+    //location on a given board
+    bool getCell(vector<vector<bool>> boardToGet,
+    int row, int col) {
+        if (row < 0 || row > boardToGet.size() ||
+        col < 0 || col > boardToGet.size()) //if valid
+        { return board.at(row).at(col); } //return status
+        return false; //if invalid, not alive
+    }
+
+    void seedBoard(int amount) { //add random living
+    //current implementation does <= of seeds
+    int i = 0;
+        while (i < amount && i < board.size())
+        {
+            //get a random row and col
+            int randRow = rand() % board.size();
+            int randCol = rand() % board.at(0).size();
+            //if that position is unpopulated
+            if (getCell(board, randRow, randCol) == false)
+            { setCell(board, randRow, randCol, true); } //populate it
+            i++;
+        }
+    }
+
+    //prints a given board from the object
+    void printBoard(vector<vector<bool>> printableBoard) {
+        for (int i = 0; i < printableBoard.size(); i++)
+        {
+            for (int j = 0; j < printableBoard.at(i).size(); j++)
+            {
+                //print # in populated
+                if (getCell(printableBoard, i, j)) { cout << "#"; }
+                //and nothing in unpopulated
+                else { cout << " "; }
+            }
+            //finish the row
+            cout << "\n";
+        }
+    }
+
+    //simulates a given number of cycles
+    //and prints the boards
+    void simulate(int cycles) {
+        //cycle 0
+        cout << "Start: \n";
+        printBoard(board);
+        //remaining of cycles
+        for (int i = 0; i < cycles; i++) {
+            updateBoard();
+            cout << "Generation: " << i << "\n";
+            printBoard(board);
+        }
+    }
+};
+
+int main() {
+    int size, seed, cycles = 1;
+    cout << "Please enter size: ";
+    cin >> size;
+    cout << "Please enter seed: ";
+    cin >> seed;
+    cout << "Please enter cycles: ";
+    cin >> cycles;
+
+    GameOfLife game1(size, seed);
+    game1.simulate(cycles);
+
+    return 0;
+}
