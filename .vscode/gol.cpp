@@ -6,6 +6,8 @@ using namespace std;
 class GameOfLife {
 
     private:
+    int rowCount;
+    int colCount;
 
     //holds our cells where true is alive
     vector<vector<bool>> board;
@@ -19,11 +21,11 @@ class GameOfLife {
     //in the temp board according to existing conditions
     //of that given cell in the current board
     //this is done for all cells
-        cout << rowCount(board) << " " << colCount(board) << "\n";
-        cout << rowCount(tempBoard) << " " << colCount(tempBoard) << "\n";
-        for (int i = 0; i < rowCount(board); i++)
+        int rowCount = getRowCount();
+        int colCount = getColCount();
+        for (int i = 0; i < getRowCount(); i++)
         {
-            for (int j = 0; j < colCount(board); j++)
+            for (int j = 0; j < getColCount(); j++)
             {
                 setCell(tempBoard, i, j, cellFate(i, j));
             }
@@ -33,11 +35,11 @@ class GameOfLife {
     }
 
     //copy from source to the destination
-    void copyBoard(vector<vector<bool>> source,
-    vector<vector<bool>> dest) {
-        for (int i = 0; i < rowCount(dest); i++)
+    void copyBoard(vector<vector<bool>> &source,
+    vector<vector<bool>> &dest) {
+        for (int i = 0; i < getRowCount(); i++)
         {
-            for (int j = 0; j <  colCount(dest); j++)
+            for (int j = 0; j < getColCount(); j++)
             {
                 setCell(dest, i, j, getCell(source, i, j));
             }
@@ -55,8 +57,9 @@ class GameOfLife {
         {
             for (int j = -1; j <= 1; j++)
             {
-                //if alive
-                if (getCell(board, row + i, col + j))
+                //if alive and not self
+                if (getCell(board, row + i, col + j) &&
+                !(i == 0 && j == 0))
                 {
                     livingNeighbors++; //then keep track of it
                 }
@@ -109,6 +112,9 @@ class GameOfLife {
             board.push_back(tempRow);
             tempBoard.push_back(tempRow);
         }
+        //updates sizes
+        rowCount = rows;
+        colCount = cols;
         //assigns random living cells
         //given an amount equal to seed
         seedBoard(seed);
@@ -123,40 +129,38 @@ class GameOfLife {
 
     //returns a cell's status given its
     //location on a given board
-    bool getCell(vector<vector<bool>> boardToGet,
+    bool getCell(vector<vector<bool>> &boardToGet,
     int row, int col) 
     {
-        if (row < 0 || row > rowCount(boardToGet) ||
-        col < 0 || col > colCount(boardToGet)) //if invalid
+        if (row < 0 || row >= getRowCount() ||
+        col < 0 || col >= getColCount()) //if invalid
         { return false; } //then not alive
         return boardToGet.at(row).at(col); //if valid, return status
     }
 
-    int rowCount(vector<vector<bool>> boardToSize) { return boardToSize.size(); }
-    int colCount(vector<vector<bool>> boardToSize) { return boardToSize.at(0).size(); }
+    int getRowCount() { return rowCount; }
+    int getColCount() { return colCount; }
 
     void seedBoard(int amount) { //add random living
     //current implementation does <= of seeds
         int i = 0;
-        printBoard(board);
-        while (i < amount && i < rowCount(board) * colCount(board))
+        while (i < amount && i < getRowCount() * getColCount())
         {
             //get a random row and col
-            int randRow = rand() % rowCount(board);
-            int randCol = rand() % colCount(board);
+            int randRow = rand() % getRowCount();
+            int randCol = rand() % getColCount();
             //if that position is unpopulated
             if (!getCell(board, randRow, randCol))
             { setCell(board, randRow, randCol, true); } //populate it
             i++;
         }
-        printBoard(board);
     }
 
     //prints a given board from the object
     void printBoard(vector<vector<bool>> printableBoard) {
-        for (int i = 0; i < rowCount(printableBoard); i++)
+        for (int i = 0; i < getRowCount(); i++)
         {
-            for (int j = 0; j < colCount(printableBoard); j++)
+            for (int j = 0; j < getColCount(); j++)
             {
                 //print # in populated
                 if (getCell(printableBoard, i, j)) { cout << "X"; }
@@ -175,7 +179,7 @@ class GameOfLife {
         cout << "Start: \n";
         printBoard(board);
         //remaining of cycles
-        for (int currentGen = 0; currentGen < cycles; currentGen++) {
+        for (int currentGen = 1; currentGen < cycles; currentGen++) {
             updateBoard();
             cout << "Generation: " << currentGen << "\n";
             printBoard(board);
