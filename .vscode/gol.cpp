@@ -21,9 +21,9 @@ class GameOfLife {
     //in the temp board according to existing conditions
     //of that given cell in the current board
     //this is done for all cells
-        for (int i = 0; i < board.size(); i++)
+        for (int i = 0; i < rowCount(board); i++)
         {
-            for(int j = 0; j < board.at(i).size(); j++)
+            for(int j = 0; j < colCount(board); j++)
             {
                 setCell(tempBoard, i, j, cellFate(i, j));
             }
@@ -35,9 +35,9 @@ class GameOfLife {
     //copy from source to the destination
     void copyBoard(vector<vector<bool>> source,
     vector<vector<bool>> dest) {
-        for (int i = 0; i < source.size(); i++)
+        for (int i = 0; i < rowCount(dest); i++)
         {
-            for (int j = 0; j < source.size(); j++)
+            for (int j = 0; j <  colCount(dest); j++)
             {
                 dest.at(i).at(j) = source.at(i).at(j);
             }
@@ -94,14 +94,14 @@ class GameOfLife {
 
     public:
 
-    GameOfLife(int size, int seed) {
+    GameOfLife(int rows, int cols, int seed) {
         //populates existing 1x1 boards
         //into arrays of a given size
-        for (int i = 0; i < size; i++)
+        for (int i = 0; i < rows; i++)
         {
             //create one row at a time
             vector<bool> tempRow;
-            for (int j = 0; j < size; j++)
+            for (int j = 0; j < cols; j++)
             {
                 tempRow.push_back(false);
             }
@@ -124,21 +124,25 @@ class GameOfLife {
     //returns a cell's status given its
     //location on a given board
     bool getCell(vector<vector<bool>> boardToGet,
-    int row, int col) {
-        if (row < 0 || row > boardToGet.size() ||
-        col < 0 || col > boardToGet.size()) //if valid
+    int row, int col) 
+    {
+        if (row < 0 || row > rowCount(boardToGet) ||
+        col < 0 || col > colCount(boardToGet)) //if valid
         { return board.at(row).at(col); } //return status
         return false; //if invalid, not alive
     }
 
+    int rowCount(vector<vector<bool>> boardToSize) { return boardToSize.size(); }
+    int colCount(vector<vector<bool>> boardToSize) { return boardToSize.at(0).size(); }
+
     void seedBoard(int amount) { //add random living
     //current implementation does <= of seeds
     int i = 0;
-        while (i < amount && i < board.size())
+        while (i < amount && i < rowCount(board) * colCount(board))
         {
             //get a random row and col
-            int randRow = rand() % board.size();
-            int randCol = rand() % board.at(0).size();
+            int randRow = rand() % rowCount(board);
+            int randCol = rand() % colCount(board);
             //if that position is unpopulated
             if (getCell(board, randRow, randCol) == false)
             { setCell(board, randRow, randCol, true); } //populate it
@@ -148,9 +152,9 @@ class GameOfLife {
 
     //prints a given board from the object
     void printBoard(vector<vector<bool>> printableBoard) {
-        for (int i = 0; i < printableBoard.size(); i++)
+        for (int i = 0; i < rowCount(printableBoard); i++)
         {
-            for (int j = 0; j < printableBoard.at(i).size(); j++)
+            for (int j = 0; j < colCount(printableBoard); j++)
             {
                 //print # in populated
                 if (getCell(printableBoard, i, j)) { cout << "#"; }
@@ -178,15 +182,17 @@ class GameOfLife {
 };
 
 int main() {
-    int size, seed, cycles = 1;
-    cout << "Please enter size: ";
-    cin >> size;
+    int rows, cols, seed, cycles = 1;
+    cout << "Please enter rows: ";
+    cin >> rows;
+    cout << "Please enter columns: ";
+    cin >> cols;
     cout << "Please enter seed: ";
     cin >> seed;
     cout << "Please enter cycles: ";
     cin >> cycles;
 
-    GameOfLife game1(size, seed);
+    GameOfLife game1(rows, cols, seed);
     game1.simulate(cycles);
 
     return 0;
