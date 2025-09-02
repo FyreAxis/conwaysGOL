@@ -14,22 +14,22 @@ class GameOfLife {
     //calculates the result of a cycle
     //and updates the board accordingly
 
-    void updateBoard(){
-    //copy board to tempBoard
-    copyBoard(board, tempBoard);
+    void updateBoard() {
     //a given cell will be set to living or dead
     //in the temp board according to existing conditions
     //of that given cell in the current board
     //this is done for all cells
+        cout << rowCount(board) << " " << colCount(board) << "\n";
+        cout << rowCount(tempBoard) << " " << colCount(tempBoard) << "\n";
         for (int i = 0; i < rowCount(board); i++)
         {
-            for(int j = 0; j < colCount(board); j++)
+            for (int j = 0; j < colCount(board); j++)
             {
                 setCell(tempBoard, i, j, cellFate(i, j));
             }
         }
-    //replace board with newly calculate board
-    copyBoard(tempBoard, board);
+        //replace board with newly calculate board
+        copyBoard(tempBoard, board);
     }
 
     //copy from source to the destination
@@ -39,7 +39,7 @@ class GameOfLife {
         {
             for (int j = 0; j <  colCount(dest); j++)
             {
-                dest.at(i).at(j) = source.at(i).at(j);
+                setCell(dest, i, j, getCell(source, i, j));
             }
         }
     }
@@ -48,7 +48,7 @@ class GameOfLife {
     //given its position
     bool cellFate(int row, int col) {
         //keep track of neighbors for each cell
-        int alive = getCell(board, row, col);
+        bool alive = getCell(board, row, col);
         int livingNeighbors = 0;
         //update by checking neighbors
         for (int i = -1; i <= 1; i++)
@@ -66,7 +66,7 @@ class GameOfLife {
         //first check what happens to a living cell
         //will live (or be born) = true
         //will die = false
-        if (alive){
+        if (alive) {
             //underpopulation case
             if (livingNeighbors > 2) { return false; }
             //survival case
@@ -117,7 +117,7 @@ class GameOfLife {
     //sets a cell to living or dead
     //given its location on a given board
     //and a status (alive = true, dead = false)
-    void setCell(vector<vector<bool>> boardToSet,
+    void setCell(vector<vector<bool>> &boardToSet,
     int row, int col, bool status)
     { boardToSet.at(row).at(col) = status; }
 
@@ -127,9 +127,9 @@ class GameOfLife {
     int row, int col) 
     {
         if (row < 0 || row > rowCount(boardToGet) ||
-        col < 0 || col > colCount(boardToGet)) //if valid
-        { return board.at(row).at(col); } //return status
-        return false; //if invalid, not alive
+        col < 0 || col > colCount(boardToGet)) //if invalid
+        { return false; } //then not alive
+        return boardToGet.at(row).at(col); //if valid, return status
     }
 
     int rowCount(vector<vector<bool>> boardToSize) { return boardToSize.size(); }
@@ -137,17 +137,19 @@ class GameOfLife {
 
     void seedBoard(int amount) { //add random living
     //current implementation does <= of seeds
-    int i = 0;
+        int i = 0;
+        printBoard(board);
         while (i < amount && i < rowCount(board) * colCount(board))
         {
             //get a random row and col
             int randRow = rand() % rowCount(board);
             int randCol = rand() % colCount(board);
             //if that position is unpopulated
-            if (getCell(board, randRow, randCol) == false)
+            if (!getCell(board, randRow, randCol))
             { setCell(board, randRow, randCol, true); } //populate it
             i++;
         }
+        printBoard(board);
     }
 
     //prints a given board from the object
@@ -157,9 +159,9 @@ class GameOfLife {
             for (int j = 0; j < colCount(printableBoard); j++)
             {
                 //print # in populated
-                if (getCell(printableBoard, i, j)) { cout << "#"; }
+                if (getCell(printableBoard, i, j)) { cout << "X"; }
                 //and nothing in unpopulated
-                else { cout << " "; }
+                else { cout << "O"; }
             }
             //finish the row
             cout << "\n";
